@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ăn't — Gamify what you get to eat</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QRCode.js for Real Scannable QR Codes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Google Fonts: Space Grotesk & Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       NEO-BRUTALIST "BRIOCHE TOAST" DESIGN TOKENS & BASE STYLES
+       ========================================================================== */
+    :root {
+      --primary: #D92B3A;      /* Berry Red */
+      --accent: #F26E38;       /* Apricot Orange */
+      --highlight: #FFD23F;    /* Brioche Gold */
+      --card: #FAF6EC;         /* Toasted Wheat */
+      --backdrop: #E4F1C3;     /* Young Leaf Tint */
+      --ink: #221814;          /* Espresso Ink */
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Be Vietnam Pro', 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: #d6e6af;
+      background-image: radial-gradient(rgba(34, 24, 20, 0.14) 1.5px, transparent 1.5px);
+      background-size: 18px 18px;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* Smartphone Viewport Shell */
+    #app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      background-color: var(--backdrop);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 0 3px var(--ink), 12px 12px 0px rgba(34, 24, 20, 0.25);
+      overflow-x: hidden;
+    }
+
+    @media (max-width: 480px) {
+      #app-shell {
+        max-width: 100%;
+        box-shadow: none;
+      }
+    }
+
+    /* Neo-Brutalist Core Utility Classes */
+    .nb-card {
+      background-color: var(--card);
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+      border-radius: 14px;
+    }
+
+    .nb-card-sm {
+      background-color: var(--card);
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0px var(--ink);
+      border-radius: 12px;
+    }
+
+    .nb-btn {
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+      border-radius: 12px;
+      font-weight: 800;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .nb-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    .nb-btn-sm {
+      border: 2.5px solid var(--ink);
+      box-shadow: 2.5px 2.5px 0px var(--ink);
+      border-radius: 10px;
+      font-weight: 700;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .nb-btn-sm:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0.5px 0.5px 0px var(--ink);
+    }
+
+    .nb-input {
+      background-color: #ffffff;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 0.6rem 0.8rem;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+      transition: box-shadow 0.15s ease;
+    }
+
+    .nb-input:focus {
+      box-shadow: 3px 3px 0px var(--accent);
+    }
+
+    .bg-primary { background-color: var(--primary); color: #fff; }
+    .bg-accent { background-color: var(--accent); color: #fff; }
+    .bg-highlight { background-color: var(--highlight); color: var(--ink); }
+
+    /* Loading Shimmer for Real Food Photographs */
+    .img-shimmer {
+      background: linear-gradient(90deg, #efe8d8 25%, #faf6ec 50%, #efe8d8 75%);
+      background-size: 200% 100%;
+      animation: shimmerMove 1.4s infinite linear;
+    }
+
+    @keyframes shimmerMove {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .food-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* QR Code container centering */
+    #qrcode-box img, #qrcode-box canvas {
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+
+    /* Screen Transitions */
+    .screen-container {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 1rem;
+      padding-bottom: 1.5rem;
+      animation: screenFadeIn 0.25s ease-out;
+    }
+
+    .screen-container.active {
+      display: flex;
+    }
+
+    @keyframes screenFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       CHIMPANZEE DANCE STAGE (CONTAINERS 4 & 6)
+       ========================================================================== */
+    .chimp-stage {
+      background: #141110;
+      border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0px var(--ink);
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chimp-fallback-bounce {
+      animation: chimpBounce 0.42s infinite alternate cubic-bezier(0.45, 0.05, 0.55, 0.95);
+    }
+
+    @keyframes chimpBounce {
+      0% { transform: translateY(0) rotate(-6deg) scale(1); }
+      100% { transform: translateY(-14px) rotate(6deg) scale(1.08); }
+    }
+
+    /* ==========================================================================
+       FRUIT NINJA SLASH ANIMATION (CONTAINER 5)
+       ========================================================================== */
+    .slash-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, opacity 0.25s ease, background-color 0.25s ease;
+      touch-action: pan-y;
+    }
+
+    .slash-card.slashed {
+      background-color: #ede6d6;
+      opacity: 0.72;
+    }
+
+    .slash-card.slashed .dish-title {
+      text-decoration: line-through;
+      text-decoration-color: var(--primary);
+      text-decoration-thickness: 3.5px;
+      color: #6b5b54;
+    }
+
+    .slash-card.slashed .food-photo {
+      filter: grayscale(70%) contrast(0.85);
+    }
+
+    .slash-card.shake-hit {
+      animation: cardShake 0.32s ease-in-out;
+    }
+
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1.5deg); }
+      45% { transform: translateX(8px) rotate(1.5deg); }
+      70% { transform: translateX(-4px); }
+    }
+
+    .katana-line {
+      position: absolute;
+      top: 50%;
+      left: -15%;
+      width: 130%;
+      height: 7px;
+      background: linear-gradient(90deg, transparent, #fff, #FFD23F, #D92B3A, transparent);
+      box-shadow: 0 0 14px #FFD23F, 0 0 24px #D92B3A;
+      transform: translateY(-50%) rotate(-13deg) scaleX(0);
+      transform-origin: left center;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .katana-line.animate {
+      animation: katanaSwipe 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes katanaSwipe {
+      0% { transform: translateY(-50%) rotate(-13deg) scaleX(0); opacity: 1; }
+      50% { transform: translateY(-50%) rotate(-13deg) scaleX(1); opacity: 1; }
+      100% { transform: translateY(-50%) rotate(-13deg) scaleX(1); opacity: 0; }
+    }
+
+    .slash-spark {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 21;
+      animation: sparkFly 0.45s ease-out forwards;
+    }
+
+    @keyframes sparkFly {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+
+    /* ==========================================================================
+       JUMPSCARE POP-UP, CONFETTI & SUNBURST (CONTAINER 7)
+       ========================================================================== */
+    .jumpscare-overlay {
+      animation: jumpscarePop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes jumpscarePop {
+      0% { transform: scale(0.15) rotate(-10deg); opacity: 0; }
+      55% { transform: scale(1.08) rotate(2.5deg); opacity: 1; }
+      75% { transform: scale(0.96) rotate(-1.5deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .sunburst-bg {
+      background: repeating-conic-gradient(
+        from 0deg,
+        #FFD23F 0deg 15deg,
+        #F26E38 15deg 30deg
+      );
+      animation: spinSlow 18s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      z-index: 60;
+      pointer-events: none;
+      animation: confettiFall 1.8s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--cx), var(--cy)) rotate(540deg); opacity: 0; }
+    }
+
+    /* Heatmap Canvas Overlay */
+    #heatmap-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 90;
+      display: none;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--ink); border-radius: 99px; }
+  </style>
+</head>
+<body>
+
+  <!-- Live Click & Mouse Movement Heatmap Overlay Canvas -->
+  <canvas id="heatmap-canvas"></canvas>
+
+  <!-- Main Smartphone Shell -->
+  <div id="app-shell">
+
+    <!-- ======================================================================
+         TOP STICKY APP BAR
+         ====================================================================== -->
+    <header class="sticky top-0 z-40 bg-[#FAF6EC] border-b-[3px] border-[#221814] px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <button onclick="goToScreen(1)" class="bg-[#D92B3A] text-white font-black text-sm px-2.5 py-1 rounded-lg border-2 border-[#221814] shadow-[2px_2px_0px_#221814] leading-none">
+          Ăn't
+        </button>
+        <span id="step-badge" class="text-xs font-extrabold bg-[#E4F1C3] border-2 border-[#221814] px-2 py-0.5 rounded-full">
+          1/7
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- VI | EN Toggle -->
+        <button id="lang-toggle-btn" onclick="toggleLanguage()" class="nb-btn-sm bg-white text-xs px-2 py-1 flex items-center gap-1" title="Switch Language">
+          <span id="lang-vi" class="font-black text-[#D92B3A]">VI</span>
+          <span class="opacity-40">|</span>
+          <span id="lang-en" class="font-bold opacity-50">EN</span>
+        </button>
+
+        <!-- Plan / Token Badge -->
+        <button id="plan-badge-btn" onclick="openTokenomicsModal()" class="nb-btn-sm bg-[#FFD23F] text-[#221814] text-xs px-2 py-1 font-extrabold">
+          FREE • 3 ⚡
+        </button>
+
+        <!-- Live Behavior Tracker Button -->
+        <button id="analytics-btn" onclick="toggleAnalyticsDrawer()" class="nb-btn-sm bg-[#FAF6EC] text-sm px-2 py-0.5 relative" title="Live Behavior Telemetry">
+          📊
+          <span id="heatmap-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#D92B3A] border border-[#221814]"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast Notification Banner (No alert() used) -->
+    <div id="toast-banner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden max-w-[390px] w-[90%] bg-[#221814] text-[#FFD23F] font-bold text-sm px-4 py-2.5 rounded-xl border-2 border-[#FFD23F] shadow-[4px_4px_0px_#D92B3A] text-center transition-all">
+    </div>
+
+    <!-- ======================================================================
+         CONTAINER 1 — LOBBY / ROOM (REAL SCANNABLE QR & GITHUB PAGES READY)
+         ====================================================================== -->
+    <section id="screen-1" class="screen-container active justify-between gap-3.5">
+      <!-- Hero Title & Hook -->
+      <div class="text-center pt-1">
+        <div class="inline-block bg-[#FFD23F] border-[3px] border-[#221814] shadow-[5px_5px_0px_#221814] rounded-2xl px-6 py-1.5 mb-2 -rotate-1">
+          <h1 class="text-5xl font-black tracking-tight text-[#221814]" style="font-family: 'Space Grotesk', sans-serif;">Ăn't</h1>
+        </div>
+        <p class="text-sm font-extrabold text-[#221814] tracking-tight" data-i18n="hook">
+          Gamify what you get to eat
+        </p>
+
+        <!-- Joined via QR Badge (shown when ?room= is in URL) -->
+        <div id="joined-qr-badge" class="hidden mt-2 inline-flex items-center gap-1.5 bg-[#D92B3A] text-white text-xs font-black px-3 py-1 rounded-full border-2 border-[#221814] shadow-[2px_2px_0px_#221814]">
+          <span>📱</span>
+          <span id="joined-qr-text">Joined Room ANT-0000 via QR</span>
+        </div>
+      </div>
+
+      <!-- Participants Card -->
+      <div class="nb-card p-3.5">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 id="lobby-player-count" class="font-extrabold text-sm">Đã có 3 người tham gia</h2>
+          <button onclick="addSimulatedPlayer()" class="nb-btn-sm bg-[#FFD23F] text-xs px-2.5 py-1" data-i18n="simFriend">
+            + Thêm bạn (Demo)
+          </button>
+        </div>
+        <div id="lobby-players-list" class="flex flex-wrap gap-2"></div>
+        <p id="lobby-limit-hint" class="text-[11px] font-semibold opacity-70 mt-2"></p>
+      </div>
+
+      <!-- REAL Scannable QR Code & Copy Link Card -->
+      <div class="nb-card p-3.5 flex flex-col items-center gap-2.5">
+        <div class="flex items-center justify-between w-full">
+          <span class="text-xs font-black uppercase tracking-wider bg-[#E4F1C3] border-2 border-[#221814] px-2.5 py-0.5 rounded-full">
+            ROOM: <span id="room-code-display">ANT-4829</span>
+          </span>
+          <span class="text-[11px] font-bold opacity-75" data-i18n="scanToJoin">Quét QR để vào phòng</span>
+        </div>
+
+        <!-- Real QR Code Container -->
+        <div class="bg-white p-3 rounded-xl border-[3px] border-[#221814] shadow-[3px_3px_0px_#221814] flex items-center justify-center min-w-[168px] min-h-[168px]">
+          <div id="qrcode-box"></div>
+        </div>
+
+        <!-- Copy Link Row -->
+        <div class="w-full flex items-center gap-2">
+          <input id="room-link-input" type="text" readonly class="nb-input text-xs flex-1 py-2 bg-[#FAF6EC]" />
+          <button onclick="copyRoomLink()" class="nb-btn bg-[#F26E38] text-white text-xs px-3 py-2 shrink-0" data-i18n="copyLink">
+            📋 Copy Link
+          </button>
+        </div>
+
+        <!-- Sandbox / GitHub Pages Custom Public URL Config (Collapsible) -->
+        <div id="custom-url-wrapper" class="w-full hidden border-t-2 border-dashed border-[#221814]/20 pt-2">
+          <button onclick="toggleCustomUrlBox()" class="text-[11px] font-extrabold text-[#D92B3A] underline w-full text-left flex items-center justify-between">
+            <span data-i18n="customUrlToggle">🌐 Custom Public URL (GitHub Pages)</span>
+            <span id="custom-url-chev">▼</span>
+          </button>
+          <div id="custom-url-box" class="hidden mt-2 flex gap-1.5">
+            <input id="custom-base-url-input" type="url" class="nb-input text-xs flex-1 py-1.5" placeholder="https://username.github.io/ant-app/" />
+            <button onclick="applyCustomBaseUrl()" class="nb-btn-sm bg-[#FFD23F] text-xs px-2.5 py-1.5" data-i18n="applyUrl">Cập nhật QR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Start CTA -->
+      <button onclick="startGame()" class="nb-btn bg-primary w-full py-3.5 text-lg tracking-wide">
+        <span data-i18n="startBtn">🚀 Bắt đầu</span>
+      </button>
+    </section>
+
+    <!-- ======================================================================
+         CONTAINER 2 — ALLERGIES & DISLIKES
+         ====================================================================== -->
+    <section id="screen-2" class="screen-container justify-between gap-4">
+      <div class="flex flex-col gap-4">
+        <div>
+          <h2 class="text-2xl font-black" data-i18n="s2Title">Bạn dị ứng gì không?</h2>
+          <p class="text-xs font-semibold opacity-75 mt-0.5" data-i18n="s2Sub">Chọn để Ăn't tự động lọc món an toàn cho bạn.</p>
+        </div>
+
+        <!-- Allergy Dropdown Card -->
+        <div class="nb-card p-3.5">
+          <button onclick="toggleAllergyDropdown()" class="w-full flex items-center justify-between font-extrabold text-sm py-1">
+            <span data-i18n="allergyDropLabel">🚫 Chọn món dị ứng (Menu)</span>
+            <span id="allergy-chevron" class="transition-transform duration-200">▼</span>
+          </button>
+
+          <div id="allergy-dropdown-body" class="mt-3 pt-3 border-t-2 border-[#221814]/20 flex flex-col gap-2">
+            <div id="allergy-options-grid" class="grid grid-cols-2 gap-2"></div>
+
+            <!-- Other (Custom) Option -->
+            <div class="mt-2 pt-2 border-t border-dashed border-[#221814]/30">
+              <label class="flex items-center gap-2 text-xs font-extrabold cursor-pointer">
+                <input type="checkbox" id="allergy-other-check" onchange="toggleOtherAllergyInput()" class="w-4 h-4 accent-[#D92B3A]" />
+                <span data-i18n="otherAllergy">Khác (tự nhập)...</span>
+              </label>
+              <div id="other-allergy-box" class="hidden mt-2 flex gap-2">
+                <input id="custom-allergy-input" type="text" class="nb-input text-xs flex-1 py-1.5" placeholder="..." />
+                <button onclick="addCustomAllergy()" class="nb-btn-sm bg-[#FFD23F] text-xs px-3 py-1.5" data-i18n="addBtn">Thêm</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="selected-allergies-tags" class="flex flex-wrap gap-1.5 mt-3 empty:hidden"></div>
+        </div>
+
+        <!-- Notes Section -->
+        <div class="nb-card p-3.5">
+          <label for="dislike-notes" class="block font-extrabold text-sm mb-2" data-i18n="notesLabel">
+            📝 Không ăn (ghi chú)
+          </label>
+          <textarea id="dislike-notes" rows="3" class="nb-input w-full text-sm resize-none" placeholder="VD: Không hành, không ăn cay quá..."></textarea>
+        </div>
+      </div>
+
+      <button onclick="goToScreen(3)" class="nb-btn bg-primary w-full py-3.5 text-base">
+        <span data-i18n="s2Next">Đi tiếp / Không chọn →</span>
+      </button>
+    </section>
+
+    <!-- ======================================================================
+         CONTAINER 3 — DISH SUGGESTIONS (REAL PHOTOS) & CUSTOM PROPOSALS
+         ====================================================================== -->
+    <section id="screen-3" class="screen-container gap-3.5">
+      <!-- Top Collapsible Selected Dishes Dropdown -->
+      <div class="nb-card-sm bg-[#FFD23F] p-3">
+        <button onclick="toggleSelectedDishesDropdown()" class="w-full flex items-center justify-between font-extrabold text-sm">
+          <span id="selected-dishes-count-label">🍽️ Món đã chọn (0)</span>
+          <span id="selected-chevron" class="transition-transform">▼</span>
+        </button>
+        <div id="selected-dishes-list" class="hidden mt-2.5 pt-2.5 border-t-2 border-[#221814]/20 flex flex-col gap-2 max-h-44 overflow-y-auto"></div>
+      </div>
+
+      <!-- Section 1: Suggestions with Real Wikipedia Photographs -->
+      <div class="nb-card p-3.5">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="font-black text-base" data-i18n="s3SuggestTitle">✨ Gợi ý cho bạn</h3>
+          <span id="filtered-badge" class="text-[11px] font-bold bg-[#E4F1C3] border border-[#221814] px-2 py-0.5 rounded-full"></span>
+        </div>
+        <div id="suggestions-grid" class="grid grid-cols-2 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Section 2: Custom Dish Input (Auto-Fetch Real Photo from VI/EN Wikipedia + Upload) -->
+      <div class="nb-card p-3.5 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-black text-sm" data-i18n="s3CustomTitle">👨‍🍳 Thêm món (tự nhập)</h3>
+          <span id="wiki-search-status" class="text-[10px] font-bold opacity-70"></span>
+        </div>
+
+        <!-- Row: Left Ảnh thử preview | Right text input -->
+        <div class="flex items-stretch gap-2.5">
+          <div id="custom-dish-preview" class="w-20 h-20 shrink-0 bg-white border-[2.5px] border-[#221814] rounded-xl flex items-center justify-center overflow-hidden img-shimmer relative">
+            <span class="text-[10px] font-extrabold text-center px-1 opacity-60" data-i18n="previewLabel">Ảnh thử</span>
+          </div>
+          <div class="flex-1 flex flex-col justify-between gap-1.5">
+            <input id="custom-dish-name" type="text" oninput="onCustomDishInput()" class="nb-input w-full text-sm h-full" placeholder="VD: Bánh xèo, Tiramisu, Bibimbap..." />
+          </div>
+        </div>
+
+        <!-- Upload Photo Button -->
+        <label class="nb-btn-sm bg-white w-full py-2 text-xs text-center cursor-pointer flex items-center justify-center gap-1.5">
+          <span>📷</span>
+          <span data-i18n="uploadPhoto">Tải ảnh từ máy (tự nhập)</span>
+          <input id="custom-dish-file" type="file" accept="image/*" onchange="handleCustomPhotoUpload(event)" class="hidden" />
+        </label>
+
+        <!-- Big "+" Button -->
+        <button onclick="addCustomDish()" class="nb-btn bg-[#FFD23F] w-full py-2 text-2xl font-black leading-none" title="Add custom dish">
+          +
+        </button>
+      </div>
+
+      <!-- Bottom CTA -->
+      <button onclick="finishDishSelection()" class="nb-btn bg-primary w-full py-3.5 text-base mt-auto">
+        <span data-i18n="s3Done">Xong - đi tiếp →</span>
+      </button>
+    </section>
+
+    <!-- ======================================================================
+         CONTAINER 4 — WAITING SCREEN 1 (CHIMPANZEE DANCE GIF)
+         ====================================================================== -->
+    <section id="screen-4" class="screen-container justify-center items-center gap-5 text-center">
+      <div class="chimp-stage w-full max-w-[300px] aspect-square flex flex-col items-center justify-center">
+        <img
+          src="https://media.giphy.com/media/DohrzSCB07moM/giphy.gif"
+          alt="Chimpanzee Dance"
+          class="w-full h-full object-cover"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+        />
+        <div class="hidden flex flex-col items-center justify-center p-4 text-white">
+          <div class="text-7xl chimp-fallback-bounce">🐵💃</div>
+          <p class="text-xs font-black text-[#FFD23F] mt-3">CHIMPANZEE DANCE!</p>
+        </div>
+      </div>
+
+      <div class="w-full max-w-[300px] nb-card p-4">
+        <p id="wait1-text" class="font-black text-lg mb-2">1/3 người đã thêm món</p>
+        <div class="w-full h-4 bg-white border-2 border-[#221814] rounded-full overflow-hidden">
+          <div id="wait1-bar" class="h-full bg-[#F26E38] transition-all duration-500" style="width: 33%"></div>
+        </div>
+        <button onclick="skipWait1()" class="mt-3 text-xs font-bold underline opacity-60 hover:opacity-100" data-i18n="skipWait">
+          Bỏ qua chờ (Demo)
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CONTAINER 5 — THE SLASH ARENA (FRUIT NINJA STYLE)
+         ====================================================================== -->
+    <section id="screen-5" class="screen-container gap-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-black" data-i18n="s5Title">⚔️ Chém món không ăn!</h2>
+          <p class="text-xs font-semibold opacity-75" data-i18n="s5Sub">Bấm SLASH hoặc vuốt ngang để chém bay món bạn ghét.</p>
+        </div>
+        <span id="slash-counter" class="nb-card-sm bg-[#FFD23F] px-2.5 py-1 text-xs font-black">0 ⚔️</span>
+      </div>
+
+      <div id="slash-arena-list" class="flex flex-col gap-3 flex-1 overflow-y-auto pb-2"></div>
+
+      <button onclick="finishSlashing()" class="nb-btn bg-primary w-full py-3.5 text-base sticky bottom-2">
+        <span data-i18n="s5Done">Chốt món ⚔️</span>
+      </button>
+    </section>
+
+    <!-- ======================================================================
+         CONTAINER 6 — WAITING SCREEN 2 (CHIMPANZEE DANCE GIF)
+         ====================================================================== -->
+    <section id="screen-6" class="screen-container justify-center items-center gap-5 text-center">
+      <div class="chimp-stage w-full max-w-[300px] aspect-square flex flex-col items-center justify-center">
+        <img
+          src="https://media.giphy.com/media/DohrzSCB07moM/giphy.gif"
+          alt="Chimpanzee Dance"
+          class="w-full h-full object-cover"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+        />
+        <div class="hidden flex flex-col items-center justify-center p-4 text-white">
+          <div class="text-7xl chimp-fallback-bounce">🐵🕺</div>
+          <p class="text-xs font-black text-[#FFD23F] mt-3">CHIMPANZEE DANCE!</p>
+        </div>
+      </div>
+
+      <div class="w-full max-w-[300px] nb-card p-4">
+        <p id="wait2-text" class="font-black text-lg mb-2">1/3 người đã xong</p>
+        <div class="w-full h-4 bg-white border-2 border-[#221814] rounded-full overflow-hidden">
+          <div id="wait2-bar" class="h-full bg-[#D92B3A] transition-all duration-500" style="width: 33%"></div>
+        </div>
+        <button onclick="skipWait2()" class="mt-3 text-xs font-bold underline opacity-60 hover:opacity-100" data-i18n="skipWait">
+          Bỏ qua chờ (Demo)
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CONTAINER 7 — WINNER JUMPSCARE + TOP 3 RANKING + GOOGLE MAPS
+         ====================================================================== -->
+    <section id="screen-7" class="screen-container justify-between gap-4 relative">
+      <div class="flex flex-col gap-3.5">
+        <div class="text-center">
+          <h2 id="winner-headline" class="text-2xl font-black leading-tight text-[#221814]">
+            Phở Bò is da winner!
+          </h2>
+        </div>
+
+        <!-- Featured Winner Real Photo Card -->
+        <div class="nb-card p-3 flex flex-col items-center justify-center bg-white relative overflow-hidden">
+          <span class="absolute top-3 left-3 z-10 bg-[#FFD23F] border-2 border-[#221814] text-xs font-black px-2.5 py-0.5 rounded-full shadow-[2px_2px_0px_#221814]">
+            🏆 <span id="featured-rank-label">#1</span>
+          </span>
+          <div id="featured-dish-img" class="w-full h-48 rounded-xl border-2 border-[#221814] overflow-hidden img-shimmer"></div>
+          <p id="featured-dish-name" class="font-black text-lg mt-2.5"></p>
+        </div>
+
+        <!-- Top 3 Leaderboard -->
+        <div id="top3-list" class="flex flex-col gap-2.5"></div>
+
+        <!-- Play Again Button -->
+        <button onclick="resetGame()" class="nb-btn bg-[#FFD23F] w-full py-2.5 text-sm">
+          🔄 <span data-i18n="playAgain">Chơi lại ván mới</span>
+        </button>
+      </div>
+
+      <!-- Sticky Bottom Map Bar -->
+      <div class="nb-card bg-[#221814] text-[#FAF6EC] p-3 flex items-center justify-between gap-2 sticky bottom-2">
+        <div class="min-w-0">
+          <p id="map-spot-name" class="font-extrabold text-xs text-[#FFD23F] truncate">Địa chỉ - Khoảng cách</p>
+          <p id="map-spot-dist" class="text-[11px] opacity-80 truncate">~0.6 km • ★ 4.9</p>
+        </div>
+        <button onclick="openGoogleMaps()" class="nb-btn bg-[#F26E38] text-white text-xs px-3.5 py-2 shrink-0 border-[#FAF6EC]">
+          📍 <span data-i18n="goToMap">Go to Map</span>
+        </button>
+      </div>
+
+      <!-- JUMPSCARE POP-UP OVERLAY -->
+      <div id="jumpscare-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#221814]/85 backdrop-blur-sm hidden">
+        <div class="jumpscare-overlay relative w-full max-w-[370px] rounded-2xl border-[3px] border-[#221814] shadow-[8px_8px_0px_#D92B3A] overflow-hidden bg-[#FAF6EC] p-5 text-center">
+          <div class="sunburst-bg absolute -inset-24 opacity-25 pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col items-center gap-3">
+            <span class="bg-[#D92B3A] text-white text-xs font-black px-3 py-1 rounded-full border-2 border-[#221814] uppercase tracking-wider">
+              🎉 WINNER JUMPSCARE!
+            </span>
+
+            <div id="jumpscare-img" class="w-52 h-44 bg-white rounded-2xl border-[3px] border-[#221814] shadow-[4px_4px_0px_#221814] overflow-hidden img-shimmer"></div>
+
+            <h2 id="jumpscare-title" class="text-2xl font-black text-[#221814] leading-tight">
+              Món Phở Bò is da winner!
+            </h2>
+
+            <button onclick="dismissJumpscare()" class="nb-btn bg-[#FFD23F] w-full py-3 text-base mt-1">
+              🏆 <span data-i18n="viewRankings">Xem xếp hạng</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /#app-shell -->
+
+  <!-- ========================================================================
+       TOKENOMICS & PLAN MODAL
+       ======================================================================== -->
+  <div id="tokenomics-modal" class="fixed inset-0 z-50 bg-[#221814]/75 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="nb-card w-full max-w-[400px] p-4 max-h-[90dvh] overflow-y-auto relative">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-black text-lg" data-i18n="tokTitle">⚡ Ăn't Tokenomics & Gói</h3>
+        <button onclick="closeTokenomicsModal()" class="nb-btn-sm bg-white px-2.5 py-0.5 text-sm">✕</button>
+      </div>
+
+      <p id="tokenomics-reason" class="hidden text-xs font-bold bg-[#D92B3A] text-white p-2.5 rounded-lg border-2 border-[#221814] mb-3"></p>
+
+      <div class="bg-[#E4F1C3] border-2 border-[#221814] rounded-xl p-3 mb-3 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold opacity-75" data-i18n="currentPlan">Gói hiện tại</p>
+          <p id="modal-plan-status" class="font-black text-base">FREE • 3 ⚡ Credits</p>
+        </div>
+        <button id="toggle-pro-demo-btn" onclick="toggleProPlan()" class="nb-btn-sm bg-[#FFD23F] text-xs px-3 py-2 font-black">
+          Demo PRO Mode
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 mb-3 text-xs">
+        <div class="bg-white border-2 border-[#221814] rounded-xl p-2.5">
+          <p class="font-black text-sm mb-1.5">🆓 FREE</p>
+          <ul class="space-y-1 font-semibold opacity-85">
+            <li data-i18n="freeL1">• 3 phòng/ngày (3 ⚡)</li>
+            <li data-i18n="freeL2">• Tối đa 4 người/phòng</li>
+            <li data-i18n="freeL3">• Tối đa 2 món tự nhập</li>
+          </ul>
+        </div>
+        <div class="bg-[#FFD23F]/40 border-2 border-[#221814] rounded-xl p-2.5">
+          <p class="font-black text-sm mb-1.5 text-[#D92B3A]">👑 PRO ($2.99/mo)</p>
+          <ul class="space-y-1 font-bold">
+            <li data-i18n="proL1">• Không giới hạn phòng</li>
+            <li data-i18n="proL2">• Tối đa 20 người/phòng</li>
+            <li data-i18n="proL3">• Vô hạn món & AI match</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t-2 border-[#221814]/15 pt-3">
+        <p class="font-extrabold text-xs mb-2" data-i18n="packTitle">🪙 Hoặc mua lẻ Ăn't Credits:</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="buyTokenPack(5)" class="nb-btn-sm bg-white p-2 text-xs flex flex-col items-center">
+            <span class="font-black">+5 ⚡ Credits</span>
+            <span class="text-[11px] opacity-70">19.000đ / $0.99</span>
+          </button>
+          <button onclick="buyTokenPack(15)" class="nb-btn-sm bg-[#F26E38] text-white p-2 text-xs flex flex-col items-center">
+            <span class="font-black">+15 ⚡ Credits</span>
+            <span class="text-[11px] opacity-90">49.000đ / $1.99</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       LIVE BEHAVIOR TELEMETRY & HEATMAP DRAWER (AntTracker)
+       ======================================================================== -->
+  <div id="analytics-drawer" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-50 bg-[#221814] text-[#FAF6EC] border-t-[3px] border-[#FFD23F] rounded-t-2xl p-4 shadow-2xl hidden max-h-[80dvh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center gap-2">
+        <span class="text-lg">📊</span>
+        <h3 class="font-black text-sm text-[#FFD23F]" data-i18n="trackTitle">AntTracker — Live Telemetry</h3>
+      </div>
+      <button onclick="toggleAnalyticsDrawer()" class="bg-[#FAF6EC] text-[#221814] font-black text-xs px-2.5 py-1 rounded-lg">✕</button>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2 mb-3 text-center">
+      <div class="bg-white/10 rounded-lg p-2 border border-white/15">
+        <p class="text-[10px] opacity-70" data-i18n="mClicks">Clicks</p>
+        <p id="stat-clicks" class="font-black text-base text-[#FFD23F]">0</p>
+      </div>
+      <div class="bg-white/10 rounded-lg p-2 border border-white/15">
+        <p class="text-[10px] opacity-70" data-i18n="mMoves">Move Samples</p>
+        <p id="stat-moves" class="font-black text-base text-[#F26E38]">0</p>
+      </div>
+      <div class="bg-white/10 rounded-lg p-2 border border-white/15">
+        <p class="text-[10px] opacity-70" data-i18n="mSlashes">Slashes</p>
+        <p id="stat-slashes" class="font-black text-base text-[#D92B3A]">0</p>
+      </div>
+      <div class="bg-white/10 rounded-lg p-2 border border-white/15">
+        <p class="text-[10px] opacity-70" data-i18n="mDist">Distance (px)</p>
+        <p id="stat-dist" class="font-black text-base text-[#E4F1C3]">0</p>
+      </div>
+      <div class="bg-white/10 rounded-lg p-2 border border-white/15">
+        <p class="text-[10px] opacity-70" data-i18n="mDwell">Dwell Time</p>
+        <p id="stat-dwell" class="font-black text-base">0s</p>
+      </div>
+      <div class="bg-white/10 rounded-lg p-2 border border-white/15">
+        <p class="text-[10px] opacity-70" data-i18n="mScreen">Screen</p>
+        <p id="stat-screen" class="font-black text-base">#1</p>
+      </div>
+    </div>
+
+    <!-- Simulated API Endpoint Payload Preview -->
+    <div class="mb-3 bg-black/50 border border-white/15 rounded-lg p-2">
+      <p class="text-[10px] font-mono text-[#FFD23F] mb-1">POST /api/v1/telemetry/batch</p>
+      <pre id="telemetry-preview" class="text-[10px] font-mono text-white/80 overflow-x-auto max-h-24 whitespace-pre-wrap"></pre>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="heatmap-toggle-btn" onclick="toggleHeatmapOverlay()" class="flex-1 bg-[#F26E38] text-white font-extrabold text-xs py-2.5 px-3 rounded-xl border-2 border-[#FAF6EC]">
+        🔥 <span data-i18n="toggleHeatmapOff">Bật Heatmap Overlay</span>
+      </button>
+      <button onclick="copyTelemetryPayload()" class="flex-1 bg-[#FFD23F] text-[#221814] font-extrabold text-xs py-2.5 px-3 rounded-xl border-2 border-[#FAF6EC]">
+        📋 <span data-i18n="copyJson">Export JSON</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC, REAL WIKIPEDIA PHOTOS, QR GENERATOR & ANT-TRACKER
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. BILINGUAL DICTIONARY (VI / EN)
+       ======================================================================== */
+    const I18N = {
+      vi: {
+        hook: "Gamify what you get to eat",
+        playersJoined: (n) => `Đã có ${n} người tham gia`,
+        simFriend: "+ Thêm bạn (Demo)",
+        scanToJoin: "Quét QR để vào phòng",
+        copyLink: "📋 Copy Link",
+        copied: "✅ Đã copy link phòng!",
+        customUrlToggle: "🌐 Custom Public URL (GitHub Pages)",
+        applyUrl: "Cập nhật QR",
+        joinedViaQr: (code) => `Đã vào phòng ${code} qua QR`,
+        startBtn: "🚀 Bắt đầu",
+        freeLobbyHint: (n) => `Gói FREE: tối đa 4 người (${n}/4). Bật PRO để mở tối đa 20 người!`,
+        proLobbyHint: (n) => `👑 Gói PRO: Tối đa 20 người/phòng (${n}/20)!`,
+        s2Title: "Bạn dị ứng gì không?",
+        s2Sub: "Chọn để Ăn't tự động lọc món an toàn cho bạn.",
+        allergyDropLabel: "🚫 Chọn món dị ứng (Menu)",
+        otherAllergy: "Khác (tự nhập)...",
+        addBtn: "Thêm",
+        notesLabel: "📝 Không ăn (ghi chú)",
+        notesPlaceholder: "VD: Không hành, không ăn cay quá...",
+        s2Next: "Đi tiếp / Không chọn →",
+        selectedDishes: (n) => `🍽️ Món đã chọn (${n})`,
+        emptySelected: "Chưa chọn món nào. Bấm vào gợi ý bên dưới nhé!",
+        s3SuggestTitle: "✨ Gợi ý cho bạn",
+        filteredCount: (n) => `${n} món an toàn`,
+        s3CustomTitle: "👨‍🍳 Thêm món (tự nhập)",
+        previewLabel: "Ảnh thử",
+        customPlaceholder: "VD: Bánh xèo, Bún đậu, Tiramisu...",
+        uploadPhoto: "Tải ảnh từ máy (tự nhập)",
+        searchingPhoto: "🔍 Đang tìm ảnh thật...",
+        photoFound: "✅ Đã tìm thấy ảnh thật!",
+        photoFallback: "📷 Dùng ảnh mặc định / tự tải lên",
+        s3Done: "Xong - đi tiếp →",
+        wait1: (y, x) => `${y}/${x} người đã thêm món`,
+        wait2: (y, x) => `${y}/${x} người đã xong`,
+        skipWait: "Bỏ qua chờ (Demo)",
+        s5Title: "⚔️ Chém món không ăn!",
+        s5Sub: "Bấm SLASH hoặc vuốt ngang để chém bay món bạn ghét.",
+        s5Done: "Chốt món ⚔️",
+        winnerHeadline: (name) => `Món ${name} is da winner!`,
+        viewRankings: "Xem xếp hạng",
+        playAgain: "Chơi lại ván mới",
+        goToMap: "Go to Map",
+        spotNearby: (name) => `Quán ${name} ngon gần bạn`,
+        tokTitle: "⚡ Ăn't Tokenomics & Gói",
+        currentPlan: "Gói hiện tại",
+        freeL1: "• 3 phòng/ngày (3 ⚡)",
+        freeL2: "• Tối đa 4 người/phòng",
+        freeL3: "• Tối đa 2 món tự nhập",
+        proL1: "• Không giới hạn phòng",
+        proL2: "• Tối đa 20 người/phòng",
+        proL3: "• Vô hạn món & AI match",
+        packTitle: "🪙 Hoặc mua lẻ Ăn't Credits:",
+        trackTitle: "AntTracker — Live Telemetry",
+        mClicks: "Clicks",
+        mMoves: "Move Samples",
+        mSlashes: "Slashes",
+        mDist: "Distance (px)",
+        mDwell: "Dwell Time",
+        mScreen: "Screen",
+        toggleHeatmapOn: "Tắt Heatmap Overlay",
+        toggleHeatmapOff: "Bật Heatmap Overlay",
+        copyJson: "Export JSON",
+        jsonCopied: "✅ Đã copy Telemetry JSON!",
+        limitPlayers: "Gói FREE chỉ tối đa 4 người! Bật Demo PRO để mở tới 20 người.",
+        limitCustom: "Gói FREE chỉ tối đa 2 món tự nhập! Bật Demo PRO để thêm không giới hạn.",
+        limitCredits: "Bạn đã hết 3 ⚡ Credits miễn phí! Bật Demo PRO hoặc nạp thêm."
+      },
+      en: {
+        hook: "Gamify what you get to eat",
+        playersJoined: (n) => `${n} players joined`,
+        simFriend: "+ Add Friend (Demo)",
+        scanToJoin: "Scan QR to join room",
+        copyLink: "📋 Copy Link",
+        copied: "✅ Room link copied!",
+        customUrlToggle: "🌐 Custom Public URL (GitHub Pages)",
+        applyUrl: "Update QR",
+        joinedViaQr: (code) => `Joined Room ${code} via QR`,
+        startBtn: "🚀 Start",
+        freeLobbyHint: (n) => `FREE tier: max 4 players (${n}/4). Enable PRO for up to 20!`,
+        proLobbyHint: (n) => `👑 PRO tier: Up to 20 players/room (${n}/20)!`,
+        s2Title: "Any allergies?",
+        s2Sub: "Select items so Ăn't automatically filters safe dishes.",
+        allergyDropLabel: "🚫 Select Allergies (Menu)",
+        otherAllergy: "Other (custom)...",
+        addBtn: "Add",
+        notesLabel: "📝 Dislikes (notes)",
+        notesPlaceholder: "e.g., No scallions, not too spicy...",
+        s2Next: "Next / Skip →",
+        selectedDishes: (n) => `🍽️ Selected Dishes (${n})`,
+        emptySelected: "No dishes selected yet. Tap suggestions below!",
+        s3SuggestTitle: "✨ Suggestions for you",
+        filteredCount: (n) => `${n} safe dishes`,
+        s3CustomTitle: "👨‍🍳 Add Custom Dish",
+        previewLabel: "Preview",
+        customPlaceholder: "e.g., Banh xeo, Tiramisu, Bibimbap...",
+        uploadPhoto: "Upload photo from device",
+        searchingPhoto: "🔍 Fetching real photo...",
+        photoFound: "✅ Real photo matched!",
+        photoFallback: "📷 Using fallback / upload photo",
+        s3Done: "Done - Next →",
+        wait1: (y, x) => `${y}/${x} players added dishes`,
+        wait2: (y, x) => `${y}/${x} players finished`,
+        skipWait: "Skip wait (Demo)",
+        s5Title: "⚔️ Slash what you hate!",
+        s5Sub: "Tap SLASH or swipe horizontally to slice away dishes.",
+        s5Done: "Done ⚔️",
+        winnerHeadline: (name) => `${name} is da winner!`,
+        viewRankings: "View Ranking",
+        playAgain: "Play Again",
+        goToMap: "Go to Map",
+        spotNearby: (name) => `Top ${name} spot nearby`,
+        tokTitle: "⚡ Ăn't Tokenomics & Plans",
+        currentPlan: "Current Plan",
+        freeL1: "• 3 rooms/day (3 ⚡)",
+        freeL2: "• Max 4 players/room",
+        freeL3: "• Max 2 custom dishes",
+        proL1: "• Unlimited rooms",
+        proL2: "• Up to 20 players/room",
+        proL3: "• Unlimited & AI match",
+        packTitle: "🪙 Or buy Pay-as-you-go Credits:",
+        trackTitle: "AntTracker — Live Telemetry",
+        mClicks: "Clicks",
+        mMoves: "Move Samples",
+        mSlashes: "Slashes",
+        mDist: "Distance (px)",
+        mDwell: "Dwell Time",
+        mScreen: "Screen",
+        toggleHeatmapOn: "Hide Heatmap Overlay",
+        toggleHeatmapOff: "Show Heatmap Overlay",
+        copyJson: "Export JSON",
+        jsonCopied: "✅ Telemetry JSON copied!",
+        limitPlayers: "FREE tier caps lobby at 4 players! Enable Demo PRO for up to 20.",
+        limitCustom: "FREE tier caps custom dishes at 2! Enable Demo PRO for unlimited.",
+        limitCredits: "Out of FREE ⚡ Credits! Enable Demo PRO or top up Credits."
+      }
+    };
+
+    /* ========================================================================
+       2. CURATED 14 DISHES WITH REAL WIKIPEDIA & WIKIMEDIA COMMONS PHOTOS
+       ======================================================================== */
+    const ALLERGY_OPTIONS = [
+      { id: 'seafood', vi: 'Hải sản', en: 'Seafood' },
+      { id: 'peanuts', vi: 'Đậu phộng', en: 'Peanuts' },
+      { id: 'dairy', vi: 'Sữa / Phô mai', en: 'Dairy / Cheese' },
+      { id: 'gluten', vi: 'Gluten / Bột mì', en: 'Gluten' },
+      { id: 'spicy', vi: 'Đồ cay', en: 'Spicy' },
+      { id: 'pork', vi: 'Thịt heo', en: 'Pork' },
+      { id: 'beef', vi: 'Thịt bò', en: 'Beef' },
+      { id: 'vegetarian', vi: 'Ăn chay (bỏ thịt/cá)', en: 'Vegetarian (no meat)' }
+    ];
+
+    const CURATED_DISHES = [
+      {
+        id: 'pho', vi: 'Phở Bò', en: 'Beef Pho',
+        wiki: 'Pho',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pho_bo.jpg?width=600',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pho_bo.jpg?width=600',
+        tags: ['beef', 'vegetarian']
+      },
+      {
+        id: 'banhmi', vi: 'Bánh Mì Thịt', en: 'Vietnamese Banh Mi',
+        wiki: 'Bánh_mì',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Banh_mi_thit.jpg?width=600',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Banh_mi_thit.jpg?width=600',
+        tags: ['gluten', 'pork', 'vegetarian']
+      },
+      {
+        id: 'comtam', vi: 'Cơm Tấm Sườn Bì Chả', en: 'Broken Rice (Com Tam)',
+        wiki: 'Cơm_tấm',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Com_tam_suon_bi_cha.jpg?width=600',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Com_tam_suon_bi_cha.jpg?width=600',
+        tags: ['pork', 'vegetarian']
+      },
+      {
+        id: 'bunbohue', vi: 'Bún Bò Huế', en: 'Spicy Beef Noodle Soup',
+        wiki: 'Bún_bò_Huế',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bun_bo_Hue.jpg?width=600',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bun_bo_Hue.jpg?width=600',
+        tags: ['beef', 'pork', 'spicy', 'vegetarian']
+      },
+      {
+        id: 'buncha', vi: 'Bún Chả Hà Nội', en: 'Grilled Pork & Noodles',
+        wiki: 'Bún_chả',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bun_Cha.jpg?width=600',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bun_Cha.jpg?width=600',
+        tags: ['pork', 'vegetarian']
+      },
+      {
+        id: 'goicuon', vi: 'Gỏi Cuốn Tôm Thịt', en: 'Fresh Spring Rolls',
+        wiki: 'Gỏi_cuốn',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Goi_cuon.jpg?width=600',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Goi_cuon.jpg?width=600',
+        tags: ['seafood', 'pork', 'peanuts', 'vegetarian']
+      },
+      {
+        id: 'pizza', vi: 'Pizza Margherita', en: 'Pizza Margherita',
+        wiki: 'Pizza_Margherita',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Eq_it-na_pizza-margherita_sep2005_sml.jpg?width=600',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Eq_it-na_pizza-margherita_sep2005_sml.jpg?width=600',
+        tags: ['dairy', 'gluten']
+      },
+      {
+        id: 'ramen', vi: 'Ramen Tonkotsu', en: 'Ramen Tonkotsu',
+        wiki: 'Ramen',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Shoyu_ramen,_at_Kasukabe_Station_(2014.05.05)_1.jpg?width=600',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Shoyu_ramen,_at_Kasukabe_Station_(2014.05.05)_1.jpg?width=600',
+        tags: ['pork', 'gluten', 'vegetarian']
+      },
+      {
+        id: 'sushi', vi: 'Sushi Cá Hồi', en: 'Salmon Sushi',
+        wiki: 'Sushi',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sushi_platter.jpg?width=600',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sushi_platter.jpg?width=600',
+        tags: ['seafood', 'vegetarian']
+      },
+      {
+        id: 'chicken', vi: 'Gà Rán Giòn', en: 'Crispy Fried Chicken',
+        wiki: 'Fried_chicken',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Fried-Chicken-Set.jpg?width=600',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Fried-Chicken-Set.jpg?width=600',
+        tags: ['gluten', 'vegetarian']
+      },
+      {
+        id: 'padthai', vi: 'Pad Thai', en: 'Pad Thai',
+        wiki: 'Pad_Thai',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pad_Thai_kung_Chang_Khien_street_stall.jpg?width=600',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pad_Thai_kung_Chang_Khien_street_stall.jpg?width=600',
+        tags: ['seafood', 'peanuts', 'vegetarian']
+      },
+      {
+        id: 'carbonara', vi: 'Mì Ý Carbonara', en: 'Spaghetti Carbonara',
+        wiki: 'Carbonara',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Espaguetis_carbonara.jpg?width=600',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Espaguetis_carbonara.jpg?width=600',
+        tags: ['dairy', 'gluten', 'pork', 'vegetarian']
+      },
+      {
+        id: 'hotpot', vi: 'Lẩu Thái Tom Yum', en: 'Thai Hot Pot',
+        wiki: 'Hot_pot',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hot_pot.jpg?width=600',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hot_pot.jpg?width=600',
+        tags: ['seafood', 'spicy', 'vegetarian']
+      },
+      {
+        id: 'boba', vi: 'Trà Sữa Trân Châu', en: 'Bubble Tea',
+        wiki: 'Bubble_tea',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bubble_Tea.png?width=600',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bubble_Tea.png?width=600',
+        tags: ['dairy']
+      }
+    ];
+
+    const FUNNY_ANIMALS = [
+      { vi: 'Cá Lau Kính', en: 'Pleco Fish', emoji: '🐟' },
+      { vi: 'Cá Mập', en: 'Shark', emoji: '🦈' },
+      { vi: 'Whale', en: 'Whale', emoji: '🐳' },
+      { vi: 'Hải Cẩu Béo', en: 'Chonky Seal', emoji: '🦭' },
+      { vi: 'Vịt Bầu', en: 'Chaotic Duck', emoji: '🦆' },
+      { vi: 'Mèo Béo', en: 'Fat Cat', emoji: '🐱' },
+      { vi: 'Capybara Chill', en: 'Chill Capybara', emoji: '🦫' },
+      { vi: 'Ếch Ộp', en: 'Frog Boss', emoji: '🐸' }
+    ];
+
+    /* ========================================================================
+       3. WEB AUDIO API SYNTH (SLASH & WINNER FANFARE — NO EXTERNAL AUDIO)
+       ======================================================================== */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSlashSound() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(920, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.16);
+      } catch (e) {}
+    }
+
+    function playFanfareSound() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          const t = ctx.currentTime + i * 0.09;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.16, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.34);
+        });
+      } catch (e) {}
+    }
+
+    /* ========================================================================
+       4. APPLICATION STATE
+       ======================================================================== */
+    const state = {
+      lang: 'vi',
+      screen: 1,
+      plan: 'free', // 'free' | 'pro'
+      tokens: 3,
+      roomCode: '',
+      joinedViaQr: false,
+      customBaseUrl: '',
+      players: [FUNNY_ANIMALS[0], FUNNY_ANIMALS[1], FUNNY_ANIMALS[2]],
+      allergies: new Set(),
+      customAllergies: [],
+      dislikeNotes: '',
+      selectedDishes: [],
+      customDishCount: 0,
+      customPhotoUrl: null,
+      customPhotoUploaded: false,
+      arenaDishes: [],
+      slashedIds: new Set(),
+      rankings: [],
+      featuredRankIndex: 0,
+      waitTimer1: null,
+      waitTimer2: null
+    };
+
+    /* ========================================================================
+       5. FETCH REAL WIKIPEDIA PHOTOS FOR ALL CURATED DISHES ON INIT
+       ======================================================================== */
+    async function hydrateCuratedDishPhotos() {
+      await Promise.allSettled(
+        CURATED_DISHES.map(async (dish) => {
+          try {
+            const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(dish.wiki)}`);
+            if (!res.ok) return;
+            const data = await res.json();
+            const photo = (data.thumbnail && data.thumbnail.source) || (data.originalimage && data.originalimage.source);
+            if (photo) {
+              dish.img = photo;
+            }
+          } catch (e) {
+            // Keep reliable Wikimedia Commons fallback
+          }
+        })
+      );
+      if (state.screen === 3) renderSuggestions();
+    }
+
+    function getFallbackImgUrl(name) {
+      return `https://placehold.co/400x300/FAF6EC/221814?text=${encodeURIComponent(name)}`;
+    }
+
+    function renderDishPhotoHTML(dish) {
+      const name = getDishDisplayName(dish);
+      const src = dish.img || dish.fallback || getFallbackImgUrl(name);
+      const fb = dish.fallback || getFallbackImgUrl(name);
+      return `<img src="${src}" alt="${name}" loading="lazy" class="food-photo" onerror="this.onerror=null; this.src='${fb}';" />`;
+    }
+
+    /* ========================================================================
+       6. ROOM CODE & REAL SCANNABLE QR CODE (GITHUB PAGES READY)
+       ======================================================================== */
+    function initRoomFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const urlRoom = params.get('room');
+      if (urlRoom && urlRoom.trim()) {
+        state.roomCode = urlRoom.trim().toUpperCase().slice(0, 12);
+        state.joinedViaQr = true;
+        // Assign a fresh funny animal nickname for the user who scanned the QR
+        const randomAnimal = FUNNY_ANIMALS[3 + Math.floor(Math.random() * (FUNNY_ANIMALS.length - 3))];
+        state.players.push(randomAnimal);
+      } else {
+        state.roomCode = 'ANT-' + Math.floor(1000 + Math.random() * 9000);
+      }
+
+      // Detect if running in sandbox/local file vs live HTTP/HTTPS (GitHub Pages)
+      const isLiveHttp = (window.location.protocol === 'http:' || window.location.protocol === 'https:') &&
+                         window.location.origin !== 'null' &&
+                         !window.location.href.startsWith('blob:');
+      if (!isLiveHttp) {
+        document.getElementById('custom-url-wrapper').classList.remove('hidden');
+      }
+
+      updateRoomQrAndLink();
+    }
+
+    function getShareableRoomUrl() {
+      if (state.customBaseUrl) {
+        const clean = state.customBaseUrl.split('?')[0];
+        return `${clean}?room=${encodeURIComponent(state.roomCode)}`;
+      }
+      const isLiveHttp = (window.location.protocol === 'http:' || window.location.protocol === 'https:') &&
+                         window.location.origin !== 'null' &&
+                         !window.location.href.startsWith('blob:');
+      if (isLiveHttp) {
+        return `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(state.roomCode)}`;
+      }
+      return `https://ant-eat.github.io/app/?room=${encodeURIComponent(state.roomCode)}`;
+    }
+
+    function updateRoomQrAndLink() {
+      const shareUrl = getShareableRoomUrl();
+      document.getElementById('room-code-display').textContent = state.roomCode;
+      document.getElementById('room-link-input').value = shareUrl;
+
+      const qrBox = document.getElementById('qrcode-box');
+      qrBox.innerHTML = '';
+
+      if (typeof QRCode !== 'undefined') {
+        try {
+          new QRCode(qrBox, {
+            text: shareUrl,
+            width: 152,
+            height: 152,
+            colorDark: '#221814',
+            colorLight: '#FFFFFF',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          return;
+        } catch (e) {}
+      }
+      // Fallback to QRServer API if QRCode.js CDN failed
+      qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(shareUrl)}" alt="Room QR Code" width="152" height="152" />`;
+    }
+
+    function toggleCustomUrlBox() {
+      const box = document.getElementById('custom-url-box');
+      const chev = document.getElementById('custom-url-chev');
+      box.classList.toggle('hidden');
+      chev.textContent = box.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    function applyCustomBaseUrl() {
+      const val = document.getElementById('custom-base-url-input').value.trim();
+      if (!val) return;
+      state.customBaseUrl = val;
+      updateRoomQrAndLink();
+      showToast('✅ QR Updated!');
+    }
+
+    /* ========================================================================
+       7. NAVIGATION & SHARED UI
+       ======================================================================== */
+    function goToScreen(num) {
+      state.screen = num;
+      document.querySelectorAll('.screen-container').forEach(el => el.classList.remove('active'));
+      document.getElementById(`screen-${num}`).classList.add('active');
+      document.getElementById('step-badge').textContent = `${num}/7`;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+
+      AntTracker.onScreenChange(num);
+
+      if (num === 2) renderAllergies();
+      if (num === 3) {
+        state.dislikeNotes = document.getElementById('dislike-notes').value.trim();
+        renderSuggestions();
+        renderSelectedDishesDropdown();
+      }
+      if (num === 4) startWait1();
+      if (num === 5) renderSlashArena();
+      if (num === 6) startWait2();
+      if (num === 7) renderWinnerScreen(true);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function getDishDisplayName(dish) {
+      return state.lang === 'vi' ? dish.vi : dish.en;
+    }
+
+    /* ========================================================================
+       8. BILINGUAL SWITCHING
+       ======================================================================== */
+    function toggleLanguage() {
+      state.lang = state.lang === 'vi' ? 'en' : 'vi';
+      applyTranslations();
+    }
+
+    function applyTranslations() {
+      const t = I18N[state.lang];
+      document.getElementById('lang-vi').className = state.lang === 'vi' ? 'font-black text-[#D92B3A]' : 'font-bold opacity-50';
+      document.getElementById('lang-en').className = state.lang === 'en' ? 'font-black text-[#D92B3A]' : 'font-bold opacity-50';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (typeof t[key] === 'string') el.textContent = t[key];
+      });
+
+      document.getElementById('dislike-notes').placeholder = t.notesPlaceholder;
+      document.getElementById('custom-dish-name').placeholder = t.customPlaceholder;
+
+      if (state.joinedViaQr) {
+        document.getElementById('joined-qr-badge').classList.remove('hidden');
+        document.getElementById('joined-qr-text').textContent = t.joinedViaQr(state.roomCode);
+      }
+
+      renderLobby();
+      renderPlanBadge();
+      if (state.screen === 2) renderAllergies();
+      if (state.screen === 3) {
+        renderSuggestions();
+        renderSelectedDishesDropdown();
+      }
+      if (state.screen === 5) renderSlashArena();
+      if (state.screen === 7) renderWinnerScreen(false);
+      updateAnalyticsUI();
+    }
+
+    /* ========================================================================
+       9. CONTAINER 1 — LOBBY
+       ======================================================================== */
+    function renderLobby() {
+      const t = I18N[state.lang];
+      document.getElementById('lobby-player-count').textContent = t.playersJoined(state.players.length);
+      const list = document.getElementById('lobby-players-list');
+      list.innerHTML = state.players.map((p) => `
+        <span class="bg-[#E4F1C3] border-2 border-[#221814] shadow-[2px_2px_0px_#221814] rounded-full px-3 py-1 text-xs font-extrabold flex items-center gap-1">
+          <span>${p.emoji}</span>
+          <span>${state.lang === 'vi' ? p.vi : p.en}</span>
+        </span>
+      `).join('');
+
+      document.getElementById('lobby-limit-hint').textContent =
+        state.plan === 'pro' ? t.proLobbyHint(state.players.length) : t.freeLobbyHint(state.players.length);
+    }
+
+    function addSimulatedPlayer() {
+      const maxPlayers = state.plan === 'pro' ? 20 : 4;
+      if (state.players.length >= maxPlayers) {
+        openTokenomicsModal(I18N[state.lang].limitPlayers);
+        return;
+      }
+      const next = FUNNY_ANIMALS[state.players.length % FUNNY_ANIMALS.length];
+      state.players.push(next);
+      renderLobby();
+    }
+
+    function copyRoomLink() {
+      const input = document.getElementById('room-link-input');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      showToast(I18N[state.lang].copied);
+    }
+
+    function startGame() {
+      if (state.plan === 'free') {
+        if (state.tokens <= 0) {
+          openTokenomicsModal(I18N[state.lang].limitCredits);
+          return;
+        }
+        state.tokens -= 1;
+        renderPlanBadge();
+      }
+      goToScreen(2);
+    }
+
+    /* ========================================================================
+       10. CONTAINER 2 — ALLERGIES
+       ======================================================================== */
+    function toggleAllergyDropdown() {
+      const body = document.getElementById('allergy-dropdown-body');
+      const chev = document.getElementById('allergy-chevron');
+      body.classList.toggle('hidden');
+      chev.style.transform = body.classList.contains('hidden') ? 'rotate(-90deg)' : 'rotate(0deg)';
+    }
+
+    function renderAllergies() {
+      const grid = document.getElementById('allergy-options-grid');
+      grid.innerHTML = ALLERGY_OPTIONS.map(opt => {
+        const checked = state.allergies.has(opt.id) ? 'checked' : '';
+        return `
+          <label class="flex items-center gap-2 bg-white border-2 border-[#221814] rounded-lg px-2.5 py-2 text-xs font-bold cursor-pointer">
+            <input type="checkbox" ${checked} onchange="toggleAllergy('${opt.id}')" class="w-4 h-4 accent-[#D92B3A]" />
+            <span class="truncate">${state.lang === 'vi' ? opt.vi : opt.en}</span>
+          </label>
+        `;
+      }).join('');
+      renderAllergyTags();
+    }
+
+    function toggleAllergy(id) {
+      if (state.allergies.has(id)) state.allergies.delete(id);
+      else state.allergies.add(id);
+      renderAllergyTags();
+    }
+
+    function toggleOtherAllergyInput() {
+      const checked = document.getElementById('allergy-other-check').checked;
+      document.getElementById('other-allergy-box').classList.toggle('hidden', !checked);
+    }
+
+    function addCustomAllergy() {
+      const inp = document.getElementById('custom-allergy-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      state.customAllergies.push(val);
+      inp.value = '';
+      renderAllergyTags();
+    }
+
+    function removeCustomAllergy(idx) {
+      state.customAllergies.splice(idx, 1);
+      renderAllergyTags();
+    }
+
+    function renderAllergyTags() {
+      const container = document.getElementById('selected-allergies-tags');
+      const presetTags = Array.from(state.allergies).map(id => {
+        const opt = ALLERGY_OPTIONS.find(o => o.id === id);
+        return `<span class="bg-[#D92B3A] text-white text-[11px] font-bold px-2.5 py-1 rounded-full border border-[#221814]">${state.lang === 'vi' ? opt.vi : opt.en}</span>`;
+      });
+      const customTags = state.customAllergies.map((txt, idx) => `
+        <span class="bg-[#F26E38] text-white text-[11px] font-bold px-2.5 py-1 rounded-full border border-[#221814] flex items-center gap-1">
+          ${txt} <button onclick="removeCustomAllergy(${idx})" class="font-black">×</button>
+        </span>
+      `);
+      container.innerHTML = [...presetTags, ...customTags].join('');
+    }
+
+    /* ========================================================================
+       11. CONTAINER 3 — SUGGESTIONS & CUSTOM DISHES (AUTO WIKIPEDIA PHOTO)
+       ======================================================================== */
+    function getSafeDishes() {
+      const notesLower = (state.dislikeNotes + ' ' + state.customAllergies.join(' ')).toLowerCase();
+      return CURATED_DISHES.filter(dish => {
+        for (const tag of dish.tags) {
+          if (state.allergies.has(tag)) return false;
+        }
+        if (notesLower.trim()) {
+          const words = notesLower.split(/[\s,]+/).filter(w => w.length >= 2);
+          const dishText = (dish.vi + ' ' + dish.en).toLowerCase();
+          for (const w of words) {
+            if (dishText.includes(w)) return false;
+          }
+        }
+        return true;
+      });
+    }
+
+    function renderSuggestions() {
+      const safe = getSafeDishes();
+      document.getElementById('filtered-badge').textContent = I18N[state.lang].filteredCount(safe.length);
+      const grid = document.getElementById('suggestions-grid');
+
+      grid.innerHTML = safe.map(dish => {
+        const isAdded = state.selectedDishes.some(d => d.id === dish.id);
+        return `
+          <button onclick="toggleSuggestedDish('${dish.id}')" class="nb-card-sm p-1.5 flex flex-col items-center gap-1.5 text-center transition-all ${isAdded ? 'bg-[#FFD23F]' : 'bg-white'}">
+            <div class="w-full h-24 rounded-lg border-2 border-[#221814] overflow-hidden img-shimmer">
+              ${renderDishPhotoHTML(dish)}
+            </div>
+            <span class="text-xs font-extrabold leading-tight line-clamp-2 px-1">${getDishDisplayName(dish)}</span>
+            <span class="text-[10px] font-black px-2.5 py-0.5 rounded-full border border-[#221814] mb-0.5 ${isAdded ? 'bg-[#221814] text-[#FFD23F]' : 'bg-[#E4F1C3]'}">
+              ${isAdded ? '✓ Added' : '+ Thêm'}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleSuggestedDish(id) {
+      const idx = state.selectedDishes.findIndex(d => d.id === id);
+      if (idx >= 0) {
+        state.selectedDishes.splice(idx, 1);
+      } else {
+        const dish = CURATED_DISHES.find(d => d.id === id);
+        if (dish) state.selectedDishes.push({ ...dish });
+      }
+      renderSuggestions();
+      renderSelectedDishesDropdown();
+    }
+
+    function toggleSelectedDishesDropdown() {
+      const list = document.getElementById('selected-dishes-list');
+      const chev = document.getElementById('selected-chevron');
+      list.classList.toggle('hidden');
+      chev.style.transform = list.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+
+    function renderSelectedDishesDropdown() {
+      document.getElementById('selected-dishes-count-label').textContent = I18N[state.lang].selectedDishes(state.selectedDishes.length);
+      const list = document.getElementById('selected-dishes-list');
+      if (state.selectedDishes.length === 0) {
+        list.innerHTML = `<p class="text-xs font-semibold opacity-75">${I18N[state.lang].emptySelected}</p>`;
+        return;
+      }
+      list.innerHTML = state.selectedDishes.map((dish, idx) => `
+        <div class="bg-white border-2 border-[#221814] rounded-lg px-2 py-1.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-9 h-9 shrink-0 rounded-md border border-[#221814] overflow-hidden img-shimmer">${renderDishPhotoHTML(dish)}</div>
+            <span class="text-xs font-extrabold truncate">${getDishDisplayName(dish)}</span>
+          </div>
+          <button onclick="removeSelectedDish(${idx})" class="text-sm font-black text-[#D92B3A] px-1">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removeSelectedDish(idx) {
+      state.selectedDishes.splice(idx, 1);
+      renderSuggestions();
+      renderSelectedDishesDropdown();
+    }
+
+    /* Custom Dish Auto-Photo Search via VI & EN Wikipedia API (Debounced 450ms) */
+    let wikiDebounceTimer = null;
+    function onCustomDishInput() {
+      if (state.customPhotoUploaded) return;
+      const query = document.getElementById('custom-dish-name').value.trim();
+      const statusEl = document.getElementById('wiki-search-status');
+      const previewBox = document.getElementById('custom-dish-preview');
+
+      clearTimeout(wikiDebounceTimer);
+      if (query.length < 2) {
+        state.customPhotoUrl = null;
+        statusEl.textContent = '';
+        previewBox.innerHTML = `<span class="text-[10px] font-extrabold text-center px-1 opacity-60">${I18N[state.lang].previewLabel}</span>`;
+        return;
+      }
+
+      statusEl.textContent = I18N[state.lang].searchingPhoto;
+      wikiDebounceTimer = setTimeout(() => fetchCustomDishPhoto(query), 450);
+    }
+
+    async function searchWikiImage(langCode, query) {
+      const url = `https://${langCode}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=3&prop=pageimages&pithumbsize=500&format=json&origin=*`;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data.query || !data.query.pages) return null;
+      const pages = Object.values(data.query.pages).sort((a, b) => (a.index || 99) - (b.index || 99));
+      for (const p of pages) {
+        if (p.thumbnail && p.thumbnail.source) return p.thumbnail.source;
+      }
+      return null;
+    }
+
+    async function fetchCustomDishPhoto(query) {
+      const statusEl = document.getElementById('wiki-search-status');
+      const previewBox = document.getElementById('custom-dish-preview');
+      try {
+        // Query Vietnamese Wikipedia first, then English Wikipedia
+        let imgUrl = await searchWikiImage('vi', query);
+        if (!imgUrl) imgUrl = await searchWikiImage('en', query);
+
+        if (imgUrl && !state.customPhotoUploaded) {
+          state.customPhotoUrl = imgUrl;
+          previewBox.innerHTML = `<img src="${imgUrl}" alt="${query}" class="food-photo" />`;
+          statusEl.textContent = I18N[state.lang].photoFound;
+        } else if (!state.customPhotoUploaded) {
+          state.customPhotoUrl = getFallbackImgUrl(query);
+          previewBox.innerHTML = `<img src="${state.customPhotoUrl}" alt="${query}" class="food-photo" />`;
+          statusEl.textContent = I18N[state.lang].photoFallback;
+        }
+      } catch (e) {
+        statusEl.textContent = I18N[state.lang].photoFallback;
+      }
+    }
+
+    function handleCustomPhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.customPhotoUrl = ev.target.result;
+        state.customPhotoUploaded = true;
+        document.getElementById('custom-dish-preview').innerHTML = `<img src="${state.customPhotoUrl}" class="food-photo" />`;
+        document.getElementById('wiki-search-status').textContent = '📷 Uploaded!';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addCustomDish() {
+      if (state.plan === 'free' && state.customDishCount >= 2) {
+        openTokenomicsModal(I18N[state.lang].limitCustom);
+        return;
+      }
+      const input = document.getElementById('custom-dish-name');
+      const name = input.value.trim();
+      if (!name) return;
+
+      const finalImg = state.customPhotoUrl || getFallbackImgUrl(name);
+      state.selectedDishes.push({
+        id: 'custom-' + Date.now(),
+        vi: name,
+        en: name,
+        img: finalImg,
+        fallback: getFallbackImgUrl(name)
+      });
+      state.customDishCount += 1;
+
+      // Reset custom form
+      input.value = '';
+      state.customPhotoUrl = null;
+      state.customPhotoUploaded = false;
+      document.getElementById('custom-dish-file').value = '';
+      document.getElementById('wiki-search-status').textContent = '';
+      document.getElementById('custom-dish-preview').innerHTML = `<span class="text-[10px] font-extrabold text-center px-1 opacity-60">${I18N[state.lang].previewLabel}</span>`;
+
+      renderSelectedDishesDropdown();
+      showToast(`+ ${name}`);
+    }
+
+    function finishDishSelection() {
+      if (state.selectedDishes.length === 0) {
+        const safe = getSafeDishes();
+        const fallback = safe.length >= 2 ? safe.slice(0, 2) : CURATED_DISHES.slice(0, 2);
+        state.selectedDishes = fallback.map(d => ({ ...d }));
+      }
+      goToScreen(4);
+    }
+
+    /* ========================================================================
+       12. CONTAINER 4 — WAITING SCREEN 1
+       ======================================================================== */
+    function startWait1() {
+      const total = state.players.length;
+      let done = 1;
+      const update = () => {
+        document.getElementById('wait1-text').textContent = I18N[state.lang].wait1(done, total);
+        document.getElementById('wait1-bar').style.width = `${(done / total) * 100}%`;
+      };
+      update();
+
+      clearInterval(state.waitTimer1);
+      state.waitTimer1 = setInterval(() => {
+        done++;
+        update();
+        if (done >= total) {
+          clearInterval(state.waitTimer1);
+          setTimeout(() => goToScreen(5), 550);
+        }
+      }, Math.max(700, Math.floor(2800 / Math.max(1, total - 1))));
+    }
+
+    function skipWait1() {
+      clearInterval(state.waitTimer1);
+      goToScreen(5);
+    }
+
+    /* ========================================================================
+       13. CONTAINER 5 — THE SLASH ARENA (FRUIT NINJA)
+       ======================================================================== */
+    function prepareArenaDishes() {
+      const map = new Map();
+      state.selectedDishes.forEach(d => map.set(d.id, { ...d }));
+      const safe = getSafeDishes();
+      let added = 0;
+      for (const d of safe) {
+        if (!map.has(d.id) && added < 3) {
+          map.set(d.id, { ...d });
+          added++;
+        }
+      }
+      state.arenaDishes = Array.from(map.values());
+      state.slashedIds.clear();
+    }
+
+    function renderSlashArena() {
+      if (state.arenaDishes.length === 0) prepareArenaDishes();
+      const list = document.getElementById('slash-arena-list');
+      document.getElementById('slash-counter').textContent = `${state.slashedIds.size} ⚔️`;
+
+      list.innerHTML = state.arenaDishes.map(dish => {
+        const isSlashed = state.slashedIds.has(dish.id);
+        return `
+          <div id="card-${dish.id}" data-dish-id="${dish.id}" class="slash-card nb-card p-2.5 flex items-center gap-3 ${isSlashed ? 'slashed' : ''}">
+            <div class="katana-line" id="katana-${dish.id}"></div>
+            <div class="w-16 h-16 shrink-0 bg-white border-2 border-[#221814] rounded-xl overflow-hidden img-shimmer">
+              ${renderDishPhotoHTML(dish)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="dish-title font-black text-base truncate">${getDishDisplayName(dish)}</p>
+              ${isSlashed ? `<span class="inline-block mt-1 bg-[#D92B3A] text-white text-[10px] font-black px-2 py-0.5 rounded border border-[#221814] -rotate-2">SLASHED!</span>` : ''}
+            </div>
+            <button onclick="triggerSlash('${dish.id}')" class="nb-btn-sm px-3 py-2.5 text-xs font-black shrink-0 ${isSlashed ? 'bg-white text-[#221814]' : 'bg-[#D92B3A] text-white'}">
+              ${isSlashed ? '↩ UNDO' : '⚔️ SLASH'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.slash-card').forEach(card => {
+        let startX = 0;
+        card.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+        card.addEventListener('touchend', e => {
+          const dx = e.changedTouches[0].clientX - startX;
+          if (Math.abs(dx) > 55) triggerSlash(card.dataset.dishId);
+        });
+      });
+    }
+
+    function triggerSlash(id) {
+      const card = document.getElementById(`card-${id}`);
+      const katana = document.getElementById(`katana-${id}`);
+      const wasSlashed = state.slashedIds.has(id);
+
+      if (wasSlashed) {
+        state.slashedIds.delete(id);
+        renderSlashArena();
+        return;
+      }
+
+      state.slashedIds.add(id);
+      AntTracker.recordSlash(id);
+      playSlashSound();
+
+      if (card && katana) {
+        katana.classList.remove('animate');
+        void katana.offsetWidth;
+        katana.classList.add('animate');
+        card.classList.add('shake-hit');
+
+        for (let i = 0; i < 9; i++) {
+          const spark = document.createElement('span');
+          spark.className = 'slash-spark';
+          spark.style.left = `${30 + Math.random() * 40}%`;
+          spark.style.top = `${30 + Math.random() * 40}%`;
+          spark.style.backgroundColor = i % 2 === 0 ? '#FFD23F' : '#D92B3A';
+          spark.style.setProperty('--tx', `${(Math.random() - 0.5) * 120}px`);
+          spark.style.setProperty('--ty', `${(Math.random() - 0.5) * 85}px`);
+          card.appendChild(spark);
+          setTimeout(() => spark.remove(), 460);
+        }
+
+        setTimeout(() => renderSlashArena(), 270);
+      } else {
+        renderSlashArena();
+      }
+    }
+
+    function finishSlashing() {
+      goToScreen(6);
+    }
+
+    /* ========================================================================
+       14. CONTAINER 6 — WAITING SCREEN 2 & HP COMPUTATION
+       ======================================================================== */
+    function startWait2() {
+      const total = state.players.length;
+      let done = 1;
+      const update = () => {
+        document.getElementById('wait2-text').textContent = I18N[state.lang].wait2(done, total);
+        document.getElementById('wait2-bar').style.width = `${(done / total) * 100}%`;
+      };
+      update();
+
+      clearInterval(state.waitTimer2);
+      state.waitTimer2 = setInterval(() => {
+        done++;
+        update();
+        if (done >= total) {
+          clearInterval(state.waitTimer2);
+          computeFinalRankings();
+          setTimeout(() => goToScreen(7), 550);
+        }
+      }, Math.max(650, Math.floor(2500 / Math.max(1, total - 1))));
+    }
+
+    function skipWait2() {
+      clearInterval(state.waitTimer2);
+      computeFinalRankings();
+      goToScreen(7);
+    }
+
+    function computeFinalRankings() {
+      const totalPlayers = Math.max(1, state.players.length);
+      const otherPlayers = Math.max(0, totalPlayers - 1);
+
+      state.rankings = state.arenaDishes.map(dish => {
+        const userSlash = state.slashedIds.has(dish.id) ? 1 : 0;
+        let otherSlashes = 0;
+        for (let i = 0; i < otherPlayers; i++) {
+          if (Math.random() < 0.38) otherSlashes++;
+        }
+        const totalSlashes = userSlash + otherSlashes;
+        const hp = Math.max(5, Math.round(100 - (totalSlashes / totalPlayers) * 85));
+        return { ...dish, hp, slashes: totalSlashes };
+      }).sort((a, b) => b.hp - a.hp);
+
+      state.featuredRankIndex = 0;
+    }
+
+    /* ========================================================================
+       15. CONTAINER 7 — JUMPSCARE + CONFETTI + TOP 3 RANKING + MAP
+       ======================================================================== */
+    function launchConfetti() {
+      const colors = ['#D92B3A', '#F26E38', '#FFD23F', '#E4F1C3', '#FFFFFF'];
+      for (let i = 0; i < 36; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = `${window.innerWidth / 2}px`;
+        el.style.top = `${window.innerHeight / 2}px`;
+        el.style.backgroundColor = colors[i % colors.length];
+        el.style.border = '1.5px solid #221814';
+        el.style.setProperty('--cx', `${(Math.random() - 0.5) * 380}px`);
+        el.style.setProperty('--cy', `${(Math.random() - 0.65) * 440}px`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1850);
+      }
+    }
+
+    function renderWinnerScreen(showJumpscare = true) {
+      if (state.rankings.length === 0) computeFinalRankings();
+      const top3 = state.rankings.slice(0, 3);
+      const winner = top3[0];
+      const featured = top3[state.featuredRankIndex] || winner;
+
+      if (showJumpscare) {
+        document.getElementById('jumpscare-img').innerHTML = renderDishPhotoHTML(winner);
+        document.getElementById('jumpscare-title').textContent = I18N[state.lang].winnerHeadline(getDishDisplayName(winner));
+        document.getElementById('jumpscare-modal').classList.remove('hidden');
+        playFanfareSound();
+        launchConfetti();
+      }
+
+      document.getElementById('winner-headline').textContent = I18N[state.lang].winnerHeadline(getDishDisplayName(winner));
+      document.getElementById('featured-rank-label').textContent = `#${state.featuredRankIndex + 1}`;
+      document.getElementById('featured-dish-img').innerHTML = renderDishPhotoHTML(featured);
+      document.getElementById('featured-dish-name').textContent = getDishDisplayName(featured);
+
+      const dists = ['~0.6 km • ★ 4.9', '~1.1 km • ★ 4.7', '~1.4 km • ★ 4.6'];
+      document.getElementById('map-spot-name').textContent = I18N[state.lang].spotNearby(getDishDisplayName(featured));
+      document.getElementById('map-spot-dist').textContent = dists[state.featuredRankIndex % 3];
+
+      const list = document.getElementById('top3-list');
+      list.innerHTML = top3.map((dish, idx) => {
+        const isSelected = idx === state.featuredRankIndex;
+        const hpColor = idx === 0 ? 'bg-[#4CAF50]' : idx === 1 ? 'bg-[#FFD23F]' : 'bg-[#F26E38]';
+        return `
+          <button onclick="selectRankedDish(${idx})" class="nb-card-sm p-2.5 flex items-center justify-between gap-2.5 text-left w-full ${isSelected ? 'bg-[#FFD23F]' : 'bg-white'}">
+            <div class="w-11 h-11 shrink-0 rounded-lg border-2 border-[#221814] overflow-hidden img-shimmer">
+              ${renderDishPhotoHTML(dish)}
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="font-extrabold text-sm truncate">#${idx + 1}. ${getDishDisplayName(dish)}</p>
+              <div class="w-full h-2 bg-[#FAF6EC] border border-[#221814] rounded-full mt-1 overflow-hidden">
+                <div class="h-full ${hpColor}" style="width: ${dish.hp}%"></div>
+              </div>
+            </div>
+            <span class="font-black text-xs shrink-0 bg-[#221814] text-[#FFD23F] px-2 py-0.5 rounded-md">${dish.hp}% HP</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function dismissJumpscare() {
+      document.getElementById('jumpscare-modal').classList.add('hidden');
+    }
+
+    function selectRankedDish(idx) {
+      state.featuredRankIndex = idx;
+      renderWinnerScreen(false);
+    }
+
+    function openGoogleMaps() {
+      const featured = state.rankings[state.featuredRankIndex] || state.rankings[0];
+      const query = encodeURIComponent(`${getDishDisplayName(featured)} near me`);
+      window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank', 'noopener');
+    }
+
+    function resetGame() {
+      state.allergies.clear();
+      state.customAllergies = [];
+      state.dislikeNotes = '';
+      state.selectedDishes = [];
+      state.customDishCount = 0;
+      state.arenaDishes = [];
+      state.slashedIds.clear();
+      state.rankings = [];
+      document.getElementById('dislike-notes').value = '';
+      goToScreen(1);
+    }
+
+    /* ========================================================================
+       16. TOKENOMICS MODAL LOGIC
+       ======================================================================== */
+    function renderPlanBadge() {
+      const badge = document.getElementById('plan-badge-btn');
+      if (state.plan === 'pro') {
+        badge.textContent = 'PRO ∞';
+        badge.className = 'nb-btn-sm bg-[#D92B3A] text-white text-xs px-2 py-1 font-extrabold';
+      } else {
+        badge.textContent = `FREE • ${state.tokens} ⚡`;
+        badge.className = 'nb-btn-sm bg-[#FFD23F] text-[#221814] text-xs px-2 py-1 font-extrabold';
+      }
+      document.getElementById('modal-plan-status').textContent =
+        state.plan === 'pro' ? '👑 PRO • ∞ Credits' : `🆓 FREE • ${state.tokens} ⚡ Credits`;
+      document.getElementById('toggle-pro-demo-btn').textContent =
+        state.plan === 'pro' ? 'Switch to FREE' : 'Demo PRO Mode';
+    }
+
+    function openTokenomicsModal(reason = '') {
+      const reasonEl = document.getElementById('tokenomics-reason');
+      if (reason) {
+        reasonEl.textContent = reason;
+        reasonEl.classList.remove('hidden');
+      } else {
+        reasonEl.classList.add('hidden');
+      }
+      renderPlanBadge();
+      document.getElementById('tokenomics-modal').classList.remove('hidden');
+      document.getElementById('tokenomics-modal').classList.add('flex');
+    }
+
+    function closeTokenomicsModal() {
+      document.getElementById('tokenomics-modal').classList.add('hidden');
+      document.getElementById('tokenomics-modal').classList.remove('flex');
+    }
+
+    function toggleProPlan() {
+      state.plan = state.plan === 'free' ? 'pro' : 'free';
+      renderPlanBadge();
+      renderLobby();
+      showToast(state.plan === 'pro' ? '👑 PRO Mode Unlocked!' : '🆓 Switched to FREE tier');
+    }
+
+    function buyTokenPack(amount) {
+      state.tokens += amount;
+      renderPlanBadge();
+      showToast(`+${amount} ⚡ Credits added!`);
+    }
+
+    /* ========================================================================
+       17. ANT-TRACKER: TELEMETRY + LIVE HEATMAP + API PAYLOAD PREVIEW
+       ======================================================================== */
+    const AntTracker = {
+      clicks: [],
+      moves: [],
+      slashes: [],
+      totalDistance: 0,
+      lastMovePos: null,
+      lastMoveTime: 0,
+      screenEnteredAt: Date.now(),
+      heatmapVisible: false,
+
+      init() {
+        window.addEventListener('pointerdown', (e) => this.recordClick(e), { passive: true });
+        window.addEventListener('pointermove', (e) => this.recordMove(e), { passive: true });
+        window.addEventListener('resize', () => this.resizeCanvas());
+        this.resizeCanvas();
+        setInterval(() => updateAnalyticsUI(), 1000);
+      },
+
+      onScreenChange() {
+        this.screenEnteredAt = Date.now();
+        updateAnalyticsUI();
+      },
+
+      recordSlash(dishId) {
+        this.slashes.push({ dishId, screen: state.screen, ts: Date.now() });
+        updateAnalyticsUI();
+      },
+
+      recordClick(e) {
+        const targetLabel = e.target.tagName + (e.target.id ? `#${e.target.id}` : '');
+        this.clicks.push({
+          x: Math.round(e.clientX),
+          y: Math.round(e.clientY),
+          target: targetLabel,
+          screen: state.screen,
+          ts: Date.now()
+        });
+        if (this.heatmapVisible) this.drawHeatmap();
+        updateAnalyticsUI();
+      },
+
+      recordMove(e) {
+        const now = Date.now();
+        if (now - this.lastMoveTime < 65) return;
+        this.lastMoveTime = now;
+
+        const x = Math.round(e.clientX);
+        const y = Math.round(e.clientY);
+        if (this.lastMovePos) {
+          this.totalDistance += Math.round(Math.hypot(x - this.lastMovePos.x, y - this.lastMovePos.y));
+        }
+        this.lastMovePos = { x, y };
+        this.moves.push({ x, y, screen: state.screen, ts: now });
+        if (this.moves.length > 400) this.moves.shift();
+        if (this.heatmapVisible) this.drawHeatmap();
+      },
+
+      resizeCanvas() {
+        const c = document.getElementById('heatmap-canvas');
+        c.width = window.innerWidth;
+        c.height = window.innerHeight;
+        if (this.heatmapVisible) this.drawHeatmap();
+      },
+
+      drawHeatmap() {
+        const c = document.getElementById('heatmap-canvas');
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+
+        if (this.moves.length > 1) {
+          ctx.beginPath();
+          ctx.strokeStyle = 'rgba(242, 110, 56, 0.45)';
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          ctx.moveTo(this.moves[0].x, this.moves[0].y);
+          for (let i = 1; i < this.moves.length; i++) {
+            ctx.lineTo(this.moves[i].x, this.moves[i].y);
+          }
+          ctx.stroke();
+        }
+
+        this.clicks.forEach(pt => {
+          const grad = ctx.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, 26);
+          grad.addColorStop(0, 'rgba(217, 43, 58, 0.75)');
+          grad.addColorStop(1, 'rgba(217, 43, 58, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 26, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      },
+
+      getPayload() {
+        return {
+          endpoint: "POST /api/v1/telemetry/batch",
+          room: state.roomCode,
+          plan: state.plan,
+          lang: state.lang,
+          screen: state.screen,
+          metrics: {
+            clicks: this.clicks.length,
+            moves: this.moves.length,
+            slashes: this.slashes.length,
+            distancePx: this.totalDistance,
+            dwellSec: Math.round((Date.now() - this.screenEnteredAt) / 1000)
+          },
+          recentClicks: this.clicks.slice(-5)
+        };
+      }
+    };
+
+    function toggleAnalyticsDrawer() {
+      document.getElementById('analytics-drawer').classList.toggle('hidden');
+      updateAnalyticsUI();
+    }
+
+    function toggleHeatmapOverlay() {
+      AntTracker.heatmapVisible = !AntTracker.heatmapVisible;
+      const canvas = document.getElementById('heatmap-canvas');
+      const dot = document.getElementById('heatmap-dot');
+      canvas.style.display = AntTracker.heatmapVisible ? 'block' : 'none';
+      dot.classList.toggle('hidden', !AntTracker.heatmapVisible);
+      if (AntTracker.heatmapVisible) AntTracker.drawHeatmap();
+      updateAnalyticsUI();
+    }
+
+    function updateAnalyticsUI() {
+      document.getElementById('stat-clicks').textContent = AntTracker.clicks.length;
+      document.getElementById('stat-moves').textContent = AntTracker.moves.length;
+      document.getElementById('stat-slashes').textContent = AntTracker.slashes.length;
+      document.getElementById('stat-dist').textContent = AntTracker.totalDistance;
+      document.getElementById('stat-dwell').textContent = `${Math.round((Date.now() - AntTracker.screenEnteredAt) / 1000)}s`;
+      document.getElementById('stat-screen').textContent = `#${state.screen}`;
+
+      const preview = document.getElementById('telemetry-preview');
+      if (preview) preview.textContent = JSON.stringify(AntTracker.getPayload(), null, 2);
+
+      const t = I18N[state.lang];
+      const hmBtn = document.getElementById('heatmap-toggle-btn');
+      hmBtn.innerHTML = `🔥 <span>${AntTracker.heatmapVisible ? t.toggleHeatmapOn : t.toggleHeatmapOff}</span>`;
+    }
+
+    function copyTelemetryPayload() {
+      const json = JSON.stringify(AntTracker.getPayload(), null, 2);
+      const ta = document.createElement('textarea');
+      ta.value = json;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(I18N[state.lang].jsonCopied);
+    }
+
+    /* ========================================================================
+       18. BOOTSTRAP ON LOAD
+       ======================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      initRoomFromUrl();
+      renderLobby();
+      renderPlanBadge();
+      applyTranslations();
+      AntTracker.init();
+      hydrateCuratedDishPhotos();
+    });
+  </script>
+</body>
+</html>
